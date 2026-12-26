@@ -1,7 +1,5 @@
 {
   "name": "Blood",
-  "build": {
-    "dockerfile": "Dockerfile"
-  },
+  "image": "ghcr.io/jzebedee/blood-devcontainer/image:0.0.23",
   "remoteUser": "vscode"
 }

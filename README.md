@@ -1,21 +1,29 @@
-# Blood Dev Container Template
+# Blood Dev Container
 
-A [Dev Container Template](https://containers.dev/implementors/templates/) for [Blood](https://blood-lang.org/) projects. It installs Blood 0.0.23, Clang, and LLD on Ubuntu 24.04 for Linux AMD64 or ARM64. The compiler runs as the non-root `vscode` user.
+The prebuilt image contains [Blood](https://blood-lang.org/) 0.0.23, Clang, and LLD on Ubuntu 24.04 for Linux AMD64 and ARM64. It runs as the non-root `vscode` user.
 
 ## Use in a project
 
-Once the template is published and public on GitHub Container Registry, run this from the project root with the [Dev Container CLI](https://github.com/devcontainers/cli):
+Save this as `.devcontainer/devcontainer.json`. No local Dockerfile or registry login is needed once the packages are public.
+
+```json
+{
+  "name": "Blood",
+  "image": "ghcr.io/jzebedee/blood-devcontainer/image:0.0.23",
+  "remoteUser": "vscode"
+}
+```
+
+Or apply the same configuration from the [Dev Container CLI](https://github.com/devcontainers/cli), from your project root:
 
 ```sh
 devcontainer templates apply --template-id ghcr.io/jzebedee/blood-devcontainer/blood:1
 ```
 
-You can also copy [`src/blood/.devcontainer`](src/blood/.devcontainer) into your project root without using the registry. If the project already has a Dev Container, merge the configuration instead of overwriting it.
-
-In VS Code, select **Dev Containers: Reopen in Container**. From the Blood project directory inside the container, run `blood build`. If starting from an empty workspace, run `blood new hello` first and then `cd hello`.
+In VS Code, select **Dev Containers: Reopen in Container**, then run `blood build` from the project directory. In an empty workspace, run `blood new hello` and `cd hello` first.
 
 ## Publish and test
 
-Run the [release workflow](.github/workflows/release.yaml) from `main` to publish the template. On the first release, set the Blood template package and its collection package to public in GitHub Container Registry if they are private. Bump the template version in [`devcontainer-template.json`](src/blood/devcontainer-template.json) before publishing a change.
+Run the [release workflow](.github/workflows/release.yaml) from `main` to build and publish the image, then publish the template. On the first release, make the image, template, and collection packages public in GitHub Container Registry. Bump the [template version](src/blood/devcontainer-template.json) before publishing changes to the template.
 
-The [smoke workflow](.github/workflows/test-pr.yaml) builds the container and verifies `blood check`, `blood test`, `blood build`, and `blood run` on a fresh project.
+The [smoke workflow](.github/workflows/test-pr.yaml) builds the image and checks, tests, builds, and runs a fresh Blood project.

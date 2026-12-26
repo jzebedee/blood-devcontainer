@@ -1,17 +1,17 @@
-name: Test Blood Dev Container Template
+name: Test Blood Dev Container
 on:
   pull_request:
     paths:
+      - 'image/**'
       - 'src/blood/**'
       - 'test/**'
-      - '.github/actions/smoke-test/**'
       - '.github/workflows/test-pr.yaml'
   push:
     branches: [main]
     paths:
+      - 'image/**'
       - 'src/blood/**'
       - 'test/**'
-      - '.github/actions/smoke-test/**'
       - '.github/workflows/test-pr.yaml'
 
 jobs:
@@ -19,7 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build the template and test a Blood project
-        uses: ./.github/actions/smoke-test
-        with:
-          template: blood
+      - name: Build and smoke test the image
+        run: |
+          tag=$(jq -er '.image' src/blood/.devcontainer/devcontainer.json)
+          docker build --tag "$tag" image
+          docker run --rm -i "$tag" bash -s < test/blood/test.sh
