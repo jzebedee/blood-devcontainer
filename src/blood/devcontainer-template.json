@@ -1,0 +1,10 @@
+{
+    "id": "blood",
+    "version": "1.0.0",
+    "name": "Blood",
+    "description": "Build and test Blood projects on Ubuntu 24.04 with Blood, Clang, and LLD.",
+    "documentationURL": "https://github.com/jzebedee/blood-devcontainer#readme",
+    "licenseURL": "https://github.com/jzebedee/blood-devcontainer/blob/main/LICENSE",
+    "platforms": ["Blood"],
+    "keywords": ["blood-lang", "clang", "wasm"]
+}

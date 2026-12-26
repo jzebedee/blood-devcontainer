@@ -1,0 +1,7 @@
+{
+  "name": "Blood",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode"
+}
