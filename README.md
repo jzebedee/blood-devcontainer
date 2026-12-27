@@ -47,4 +47,4 @@ The image sets `seccomp=unconfined`, because LLDB and ThreadSanitizer need to di
 
 The [workflow](.github/workflows/devcontainer.yaml) checks for a new Blood release every day and rebuilds every Monday for base image and Ubuntu updates. Changes to the image or template on `main` are also published. Images are published only after the template passes its tests on both architectures.
 
-Bump the version in [`devcontainer-template.json`](src/blood/devcontainer-template.json) when you change the template. Dependabot opens pull requests for the build tooling and for new major versions of the base image.
+Bump the version in [`devcontainer-template.json`](src/blood/devcontainer-template.json) when you change the template, then regenerate its README with `npx devcontainer templates generate-docs --project-folder src --github-owner jzebedee --github-repo blood-devcontainer`. Dependabot opens pull requests for the build tooling and for new major versions of the base image.

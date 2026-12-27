@@ -1,9 +1,9 @@
 {
     "id": "blood",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "name": "Blood",
     "description": "Develop Blood applications. Includes Blood, Clang, LLD, sanitizer runtimes, and debugger support.",
-    "documentationURL": "https://github.com/jzebedee/blood-devcontainer#readme",
+    "documentationURL": "https://github.com/jzebedee/blood-devcontainer/tree/main/src/blood",
     "publisher": "jzebedee",
     "licenseURL": "https://github.com/jzebedee/blood-devcontainer/blob/main/LICENSE",
     "options": {
