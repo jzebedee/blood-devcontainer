@@ -1,0 +1,7 @@
+{
+  "name": "blood-devcontainer",
+  "private": true,
+  "devDependencies": {
+    "@devcontainers/cli": "0.83.3"
+  }
+}

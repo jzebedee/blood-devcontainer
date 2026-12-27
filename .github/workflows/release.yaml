@@ -14,6 +14,11 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install the pinned Dev Container CLI
+        run: npm ci --ignore-scripts
       - uses: docker/setup-qemu-action@v3
         with:
           platforms: arm64
@@ -41,4 +46,4 @@ jobs:
       - name: Publish the Dev Container template and collection
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes --package @devcontainers/cli@0.83.3 devcontainer templates publish --registry ghcr.io --namespace "$GITHUB_REPOSITORY" ./src
+        run: ./node_modules/.bin/devcontainer templates publish --registry ghcr.io --namespace "$GITHUB_REPOSITORY" ./src
