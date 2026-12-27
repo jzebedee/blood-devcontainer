@@ -49,6 +49,7 @@ jobs:
     needs: resolve
     if: needs.resolve.outputs.build == 'true'
     strategy:
+      fail-fast: false
       matrix:
         include:
           - arch: amd64
@@ -76,7 +77,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push "$IMAGE:$TAG"
+          # GHCR intermittently answers "unknown blob". A retry reuses the layers already uploaded.
+          for delay in 10 20 40 80 0; do
+            docker push "$IMAGE:$TAG" && exit 0
+            sleep "$delay"
+          done
+          exit 1
 
   publish:
     needs: [resolve, image]
