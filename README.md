@@ -1,29 +1,50 @@
 # Blood Dev Container
 
-The prebuilt image contains [Blood](https://blood-lang.org/) 0.0.23, Clang, and LLD on Ubuntu 24.04 for Linux AMD64 and ARM64. It runs as the non-root `vscode` user.
+A prebuilt [Dev Container](https://containers.dev/) for [Blood](https://blood-lang.org/) on Ubuntu 24.04, for AMD64 and ARM64. It includes Blood, Clang, LLD (with `wasm-ld`), the sanitizer and PGO runtimes, and the CodeLLDB extension for VS Code. You work as the non-root `vscode` user.
 
 ## Use in a project
 
-Save this as `.devcontainer/devcontainer.json`. No local Dockerfile or registry login is needed once the packages are public.
+Save this as `.devcontainer/devcontainer.json`:
 
 ```json
 {
   "name": "Blood",
-  "image": "ghcr.io/jzebedee/blood-devcontainer/image:0.0.23",
-  "remoteUser": "vscode"
+  "image": "ghcr.io/jzebedee/blood-devcontainer/image:latest"
 }
 ```
 
-Or apply the same configuration from the [Dev Container CLI](https://github.com/devcontainers/cli), from your project root:
+Or apply the template with the [Dev Container CLI](https://github.com/devcontainers/cli):
 
 ```sh
 devcontainer templates apply --template-id ghcr.io/jzebedee/blood-devcontainer/blood:1
 ```
 
-In VS Code, select **Dev Containers: Reopen in Container**, then run `blood build` from the project directory. In an empty workspace, run `blood new hello` and `cd hello` first.
+Then run **Dev Containers: Reopen in Container** in VS Code.
 
-## Publish and test
+### Image tags
 
-Run the [release workflow](.github/workflows/release.yaml) from `main` to build and publish the image, then publish the template. On the first release, make the image, template, and collection packages public in GitHub Container Registry. Bump the [template version](src/blood/devcontainer-template.json) before publishing changes to the template.
+| Tag | Contents |
+| --- | --- |
+| `latest` | The newest Blood release |
+| `0.0.25` | That Blood version, rebuilt with system updates while it is the newest release |
+| `0.0.25-r12` | One specific build |
 
-The [smoke workflow](.github/workflows/test-pr.yaml) builds the image and checks, tests, builds, and runs a fresh Blood project.
+Blood has no backward compatibility before 1.0. Use a version tag if you don't want new releases automatically. To pick up a newer `latest`, run `docker pull ghcr.io/jzebedee/blood-devcontainer/image:latest` and rebuild the container.
+
+### Editor support
+
+Blood has no official Marketplace extension, so none is preinstalled. You can [package the upstream one](https://github.com/anomalyco/blood/blob/HEAD/editors/textmate/README.md) or choose a community extension from the Marketplace. To debug, follow the [upstream setup](https://github.com/anomalyco/blood/blob/HEAD/editors/textmate/README.md#debug-a-program); CodeLLDB is already installed.
+
+The image sets `seccomp=unconfined`, because LLDB and ThreadSanitizer need to disable address randomization.
+
+### Not included
+
+- **musl targets:** install `musl-dev`.
+- **The native `ui` package:** install the [Linux dependencies](https://github.com/anomalyco/blood#native-apps), including a newer Clang.
+- **Node.js and other tools:** add a [Feature](https://containers.dev/features).
+
+## Maintenance
+
+The [workflow](.github/workflows/devcontainer.yaml) checks for a new Blood release every day and rebuilds every Monday for base image and Ubuntu updates. Changes to the image or template on `main` are also published. Images are published only after the template passes its tests on both architectures.
+
+Bump the version in [`devcontainer-template.json`](src/blood/devcontainer-template.json) when you change the template. Dependabot opens pull requests for the build tooling and for new major versions of the base image.

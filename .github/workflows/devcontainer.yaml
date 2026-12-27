@@ -1,0 +1,122 @@
+name: Blood Dev Container
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'image/**'
+      - 'src/**'
+      - 'test/**'
+      - 'package*.json'
+      - '.github/workflows/devcontainer.yaml'
+  schedule:
+    # Daily: publish new Blood releases. Mondays: also rebuild for base image and Ubuntu updates.
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}/image
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.blood.outputs.version }}
+      build: ${{ steps.blood.outputs.build }}
+    steps:
+      - name: Find the latest Blood release
+        id: blood
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh api repos/anomalyco/blood/releases/latest --jq '.tag_name | ltrimstr("v")')
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          build=true
+          if [[ $GITHUB_EVENT_NAME == schedule && $(date -u +%u) != 1 ]] &&
+            docker buildx imagetools inspect "$IMAGE:$version" >/dev/null 2>&1; then
+            build=false
+          fi
+          printf 'version=%s\nbuild=%s\n' "$version" "$build" | tee -a "$GITHUB_OUTPUT"
+
+  image:
+    needs: resolve
+    if: needs.resolve.outputs.build == 'true'
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      BLOOD_VERSION: ${{ needs.resolve.outputs.version }}
+      TAG: ${{ needs.resolve.outputs.version }}-r${{ github.run_number }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci --ignore-scripts
+      - name: Build the image
+        run: ./node_modules/.bin/devcontainer build --workspace-folder image --image-name "$IMAGE:$TAG"
+      - name: Test the template with the image
+        run: bash test/run.sh "$TAG"
+      - name: Push the tested image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$TAG"
+
+  publish:
+    needs: [resolve, image]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.resolve.outputs.version }}
+      BUILD: ${{ needs.resolve.outputs.version }}-r${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci --ignore-scripts
+      - name: Release the tested images
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create \
+            --tag "$IMAGE:$BUILD" --tag "$IMAGE:$VERSION" --tag "$IMAGE:latest" \
+            "$IMAGE:$BUILD-amd64" "$IMAGE:$BUILD-arm64"
+      - name: Publish the template if its version is new
+        run: ./node_modules/.bin/devcontainer templates publish --registry ghcr.io --namespace "$GITHUB_REPOSITORY" ./src
+
+  keep-schedule:
+    # GitHub disables schedules in public repositories after 60 days without activity.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable devcontainer.yaml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  maintainer:
+    # Covers Dependabot updates to this repository's own dev container.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci --ignore-scripts
+      - run: ./node_modules/.bin/devcontainer build --workspace-folder .

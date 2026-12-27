@@ -1,10 +1,19 @@
 {
     "id": "blood",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "name": "Blood",
-    "description": "Build and test Blood projects on Ubuntu 24.04 with Blood, Clang, and LLD.",
+    "description": "Develop Blood applications. Includes Blood, Clang, LLD, sanitizer runtimes, and debugger support.",
     "documentationURL": "https://github.com/jzebedee/blood-devcontainer#readme",
+    "publisher": "jzebedee",
     "licenseURL": "https://github.com/jzebedee/blood-devcontainer/blob/main/LICENSE",
+    "options": {
+        "imageVariant": {
+            "type": "string",
+            "description": "Blood version: latest, or a published version such as 0.0.25",
+            "proposals": ["latest"],
+            "default": "latest"
+        }
+    },
     "platforms": ["Blood"],
     "keywords": ["blood-lang", "clang", "wasm"]
 }

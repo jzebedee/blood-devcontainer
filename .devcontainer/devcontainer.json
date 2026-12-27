@@ -9,8 +9,7 @@
 	"customizations": {
 		"vscode": {
 			"extensions": [
-				"mads-hartmann.bash-ide-vscode",
-				"dbaeumer.vscode-eslint"
+				"mads-hartmann.bash-ide-vscode"
 			]
 		}
 	},

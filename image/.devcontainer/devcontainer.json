@@ -1,0 +1,17 @@
+// `devcontainer build` stores these settings in the image, so every consumer inherits them.
+{
+	"build": {
+		"dockerfile": "Dockerfile",
+		"args": {
+			"BLOOD_VERSION": "${localEnv:BLOOD_VERSION}"
+		}
+	},
+	// LLDB and ThreadSanitizer disable address randomization, which Docker's default profile blocks.
+	"securityOpt": ["seccomp=unconfined"],
+	"customizations": {
+		"vscode": {
+			"extensions": ["vadimcn.vscode-lldb"]
+		}
+	},
+	"remoteUser": "vscode"
+}

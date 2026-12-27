@@ -1,5 +1,21 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/jzebedee/blood-devcontainer
 {
-  "name": "Blood",
-  "image": "ghcr.io/jzebedee/blood-devcontainer/image:0.0.23",
-  "remoteUser": "vscode"
+	"name": "Blood",
+	"image": "ghcr.io/jzebedee/blood-devcontainer/image:${templateOption:imageVariant}"
+
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	// "features": {},
+
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	// "forwardPorts": [],
+
+	// Use 'postCreateCommand' to run commands after the container is created.
+	// "postCreateCommand": "blood --version",
+
+	// Configure tool-specific properties.
+	// "customizations": {},
+
+	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+	// "remoteUser": "root"
 }
