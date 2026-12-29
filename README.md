@@ -31,6 +31,8 @@ Then run **Dev Containers: Reopen in Container** in VS Code.
 
 Blood has no backward compatibility before 1.0. Use a version tag if you don't want new releases automatically. To pick up a newer `latest`, run `docker pull ghcr.io/jzebedee/blood-devcontainer/image:latest` and rebuild the container.
 
+Blood can select an older toolchain pinned by your project even in a newer image. To check the bundled compiler without project toolchain selection, run `BLOOD_TOOLCHAIN=local "$HOME/.blood/bin/blood" --version` as the `vscode` user.
+
 ### Editor support
 
 Blood has no official Marketplace extension, so none is preinstalled. You can [package the upstream one](https://github.com/anomalyco/blood/blob/HEAD/editors/textmate/README.md) or choose a community extension from the Marketplace. To debug, follow the [upstream setup](https://github.com/anomalyco/blood/blob/HEAD/editors/textmate/README.md#debug-a-program); CodeLLDB is already installed.
@@ -45,6 +47,6 @@ The image sets `seccomp=unconfined`, because LLDB and ThreadSanitizer need to di
 
 ## Maintenance
 
-The [workflow](.github/workflows/devcontainer.yaml) checks for a new Blood release every day and rebuilds every Monday for base image and Ubuntu updates. Changes to the image or template on `main` are also published. Images are published only after the template passes its tests on both architectures.
+The [workflow](.github/workflows/devcontainer.yaml) checks for a new Blood release every day and rebuilds every Monday for base image and Ubuntu updates. Changes to the image or template on `main` are also published. Both architectures must pass the template tests, including a check that `blood --version` matches the intended release, before an image is published.
 
 Bump the version in [`devcontainer-template.json`](src/blood/devcontainer-template.json) when you change the template, then regenerate its README with `npx devcontainer templates generate-docs --project-folder src --github-owner jzebedee --github-repo blood-devcontainer`. Dependabot opens pull requests for the build tooling and for new major versions of the base image.
